@@ -1,0 +1,2300 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>寵物追蹤App - 手機版UI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #000;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .mobile-container {
+            width: 375px;
+            height: 812px;
+            background: #000;
+            border-radius: 40px;
+            padding: 2px;
+            box-shadow: 0 0 30px rgba(255,255,255,0.2);
+            position: relative;
+        }
+
+        .screen {
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            border-radius: 38px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .status-bar {
+            height: 50px;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 25px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            padding-top: 10px;
+        }
+
+        .notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 30px;
+            background: #000;
+            border-radius: 0 0 15px 15px;
+            z-index: 10;
+        }
+
+        .app-container {
+            height: calc(100% - 50px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.3s ease;
+        }
+
+        .screen-content.hidden {
+            transform: translateX(100%);
+        }
+
+        /* 地圖主畫面 */
+        .map-view {
+            background: #f0f8ff;
+            height: 100%;
+            position: relative;
+        }
+
+        .map-header {
+            background: white;
+            padding: 20px 25px 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 5;
+            position: relative;
+        }
+
+        .pet-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .pet-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #FF6B6B, #ff5252);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-right: 15px;
+        }
+
+        .pet-details h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .pet-status {
+            font-size: 14px;
+            color: #4CAF50;
+            font-weight: 600;
+        }
+
+        .quick-stats {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        .map-container {
+            height: calc(100% - 230px);
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(76, 175, 80, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(33, 150, 243, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 60% 20%, rgba(255, 193, 7, 0.1) 0%, transparent 30%),
+                linear-gradient(135deg, #E8F5E8 0%, #E3F2FD 50%, #FFF3E0 100%);
+            position: relative;
+            margin: 0 20px;
+            border-radius: 20px;
+            margin-top: 10px;
+            margin-bottom: 20px;
+        }
+
+        .pet-marker {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: #FF6B6B;
+            border: 4px solid white;
+            border-radius: 50%;
+            top: 40%;
+            left: 45%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+            animation: pulse 2s infinite;
+            z-index: 3;
+        }
+
+        .user-marker {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: #2196F3;
+            border: 3px solid white;
+            border-radius: 50%;
+            bottom: 20%;
+            right: 25%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.4);
+        }
+
+        .path-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4); }
+            50% { transform: scale(1.1); box-shadow: 0 8px 25px rgba(255, 107, 107, 0.6); }
+            100% { transform: scale(1); box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4); }
+        }
+
+        /* 歷史資料畫面 */
+        .history-view {
+            background: #f8f9fa;
+            height: 100%;
+        }
+
+        .page-header {
+            background: white;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .date-selector {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            background: #f8f9fa;
+        }
+
+        .timeline {
+            padding: 25px;
+            height: calc(100% - 230px);
+            overflow-y: auto;
+            padding-bottom: 20px;
+        }
+
+        .timeline-item {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+        }
+
+        .time-badge {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 700;
+            min-width: 90px;
+            text-align: center;
+        }
+
+        .activity-info {
+            margin-left: 20px;
+            flex: 1;
+        }
+
+        .activity-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .activity-details {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        /* 運動量分析畫面 */
+        .analytics-view {
+            background: #f8f9fa;
+            height: 100%;
+        }
+
+        .stats-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 40px 25px;
+            text-align: center;
+        }
+
+        .total-steps {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .steps-label {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .daily-goal {
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 15px;
+            font-size: 14px;
+        }
+
+        .charts-container {
+            padding: 25px;
+            height: calc(100% - 290px);
+            overflow-y: auto;
+            padding-bottom: 20px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .chart-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .intensity-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .intensity-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .intensity-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #4CAF50;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 8px 0 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            transition: width 0.8s ease;
+            border-radius: 5px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            text-align: center;
+        }
+
+        .summary-item {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .summary-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .summary-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* 設定畫面 */
+        .settings-view {
+            background: #f8f9fa;
+            height: 100%;
+        }
+
+        .settings-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px 20px 25px;
+            text-align: center;
+        }
+
+        .user-profile {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .user-avatar {
+            width: 70px;
+            height: 70px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 12px;
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+
+        .user-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .user-email {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .settings-content {
+            padding: 20px;
+            height: calc(100% - 180px);
+            overflow-y: auto;
+            padding-bottom: 100px;
+        }
+
+        .settings-section {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .section-header {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .setting-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 65px;
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-info {
+            flex: 1;
+            margin-right: 15px;
+            min-width: 0;
+        }
+
+        .setting-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .setting-description {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.3;
+        }
+
+        .setting-value {
+            font-size: 14px;
+            color: #4CAF50;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .setting-input {
+            width: 100px;
+            padding: 6px 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            text-align: right;
+        }
+
+        .toggle-switch {
+            width: 45px;
+            height: 22px;
+            background: #ccc;
+            border-radius: 25px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch.active {
+            background: #4CAF50;
+        }
+
+        .toggle-knob {
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .toggle-switch.active .toggle-knob {
+            transform: translateX(23px);
+        }
+
+        .danger-section .setting-item {
+            color: #f44336;
+        }
+
+        .danger-section .setting-label {
+            color: #f44336;
+        }
+
+        /* 編輯用戶資料畫面 */
+        .edit-profile-view {
+            background: #f8f9fa;
+            height: 100%;
+        }
+
+        .edit-header {
+            background: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e0e0e0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            color: #4CAF50;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .edit-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .save-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .save-btn:hover {
+            background: #45a049;
+        }
+
+        .edit-content {
+            padding: 20px;
+            height: calc(100% - 80px);
+            overflow-y: auto;
+        }
+
+        .edit-form {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            background: #f8f9fa;
+            transition: border-color 0.3s ease, background 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #4CAF50;
+            background: white;
+        }
+
+        .form-description {
+            font-size: 14px;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
+        .avatar-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .edit-avatar {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin: 0 auto 15px;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .edit-avatar:hover {
+            transform: scale(1.05);
+        }
+
+        .avatar-hint {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .danger-zone {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            border: 2px solid #ffebee;
+            margin-top: 20px;
+        }
+
+        .danger-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #f44336;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .danger-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            width: 100%;
+        }
+
+        .danger-btn:hover {
+            background: #d32f2f;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* 藍芽配對畫面 */
+        .pairing-view {
+            background: #f8f9fa;
+            height: 100%;
+        }
+
+        .pairing-header {
+            background: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e0e0e0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .pairing-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .pairing-content {
+            padding: 20px;
+            height: calc(100% - 80px);
+            overflow-y: auto;
+        }
+
+        .pairing-status {
+            background: white;
+            border-radius: 15px;
+            padding: 30px 25px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .bluetooth-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+            margin: 0 auto 20px;
+            animation: bluetoothPulse 2s infinite;
+        }
+
+        @keyframes bluetoothPulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(33, 150, 243, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(33, 150, 243, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(33, 150, 243, 0); }
+        }
+
+        .pairing-status-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .pairing-description {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .device-list {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .device-list-header {
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .device-list-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .refresh-btn {
+            background: none;
+            border: none;
+            color: #2196F3;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            transition: background 0.3s ease;
+            animation: rotate 2s linear infinite;
+        }
+
+        .refresh-btn:hover {
+            background: #f0f0f0;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .device-item {
+            padding: 20px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .device-item:hover {
+            background: #f8f9fa;
+        }
+
+        .device-item:last-child {
+            border-bottom: none;
+        }
+
+        .device-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            margin-right: 15px;
+        }
+
+        .device-info {
+            flex: 1;
+        }
+
+        .device-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .device-details {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .device-signal {
+            font-size: 12px;
+            color: #4CAF50;
+            font-weight: 600;
+        }
+
+        .pair-btn {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .pair-btn:hover {
+            background: #1976D2;
+        }
+
+        .pair-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .pairing-instructions {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .instructions-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .instruction-step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .step-number {
+            width: 24px;
+            height: 24px;
+            background: #2196F3;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            margin-right: 12px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .step-text {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .connection-status {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: none;
+        }
+
+        .connection-status.show {
+            display: block;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+            margin: 0 auto 20px;
+            animation: successPulse 1s ease-in-out;
+        }
+
+        @keyframes successPulse {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .connection-success-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+
+        .done-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s ease;
+        }
+
+        /* 隱私政策畫面 */
+        .privacy-view {
+            background: #f8f9fa;
+            height: 100%;
+        }
+
+        .privacy-header {
+            background: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e0e0e0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .privacy-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .privacy-content {
+            height: calc(100% - 80px);
+            overflow-y: auto;
+        }
+
+        .privacy-section {
+            background: white;
+            margin: 20px;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 15px;
+        }
+
+        .privacy-section:last-child {
+            margin-bottom: 100px;
+        }
+
+        .section-heading {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-icon {
+            font-size: 20px;
+            margin-right: 10px;
+        }
+
+        .privacy-text {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .privacy-text:last-child {
+            margin-bottom: 0;
+        }
+
+        .privacy-list {
+            margin: 15px 0;
+            padding-left: 0;
+        }
+
+        .privacy-list-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .list-bullet {
+            color: #4CAF50;
+            font-weight: 700;
+            margin-right: 10px;
+            margin-top: 2px;
+        }
+
+        .highlight-box {
+            background: #E8F5E8;
+            border: 1px solid #C8E6C9;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .highlight-text {
+            font-size: 14px;
+            color: #2E7D32;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .contact-info {
+            background: #F3E5F5;
+            border: 1px solid #E1BEE7;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .contact-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #7B1FA2;
+            margin-bottom: 10px;
+        }
+
+        .contact-item {
+            font-size: 14px;
+            color: #6A1B9A;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .contact-icon {
+            margin-right: 8px;
+            font-size: 16px;
+        }
+
+        .last-updated {
+            background: #FFF3E0;
+            border: 1px solid #FFCC02;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px;
+            text-align: center;
+        }
+
+        .update-text {
+            font-size: 14px;
+            color: #F57C00;
+            font-weight: 600;
+        }
+
+        .policy-version {
+            font-size: 12px;
+            color: #FF8F00;
+            margin-top: 5px;
+        }
+
+        /* 底部導航 */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 90px;
+            background: white;
+            display: flex;
+            border-top: 1px solid #e0e0e0;
+            padding-bottom: 20px;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 10px;
+        }
+
+        .nav-item.active {
+            color: #4CAF50;
+        }
+
+        .nav-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-item.active .nav-icon {
+            transform: scale(1.1);
+        }
+
+        /* 通知彈窗 */
+        .notification {
+            position: absolute;
+            top: 60px;
+            left: 20px;
+            right: 20px;
+            background: #FF6B6B;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+            font-weight: 600;
+            z-index: 1000;
+            animation: slideDown 0.5s ease;
+            text-align: center;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .notification-icon {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        /* 控制按鈕 */
+        .demo-controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 2000;
+        }
+
+        .demo-btn {
+            background: rgba(0,0,0,0.8);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .demo-btn:hover {
+            background: rgba(0,0,0,0.9);
+        }
+
+        .distance-warning {
+            background: #FFF3CD;
+            border: 1px solid #FFEAA7;
+            color: #856404;
+            padding: 15px;
+            margin: 10px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- 演示控制按鈕 -->
+    <div class="demo-controls">
+        <button class="demo-btn" onclick="showScreen('map')">地圖</button>
+        <button class="demo-btn" onclick="showScreen('history')">歷史</button>
+        <button class="demo-btn" onclick="showScreen('analytics')">運動量</button>
+        <button class="demo-btn" onclick="showScreen('settings')">設定</button>
+        <button class="demo-btn" onclick="showScreen('pairing')">配對</button>
+        <button class="demo-btn" onclick="showNotification()">通知</button>
+    </div>
+
+    <!-- 手機容器 -->
+    <div class="mobile-container">
+        <div class="notch"></div>
+        <div class="screen">
+            <!-- 狀態欄 -->
+            <div class="status-bar">
+                <span>9:41</span>
+                <span>🐾 PetTracker</span>
+                <span>🔋 100%</span>
+            </div>
+
+            <!-- App內容區域 -->
+            <div class="app-container">
+                <!-- 通知彈窗 -->
+                <div class="notification" id="notification" style="display: none;">
+                    <div class="notification-icon">⚠️</div>
+                    <div>小白已離開安全範圍500公尺！<br>目前距離：647公尺</div>
+                </div>
+                <!-- 地圖畫面 -->
+                <div class="screen-content" id="map-screen">
+                    <div class="map-view">
+                        <div class="map-header">
+                            <div class="pet-info">
+                                <div class="pet-avatar">🐕</div>
+                                <div class="pet-details">
+                                    <h2>小白</h2>
+                                    <div class="pet-status">● 安全範圍內</div>
+                                </div>
+                            </div>
+                            <div class="quick-stats">
+                                <div class="stat-item">
+                                    <div class="stat-value">324m</div>
+                                    <div class="stat-label">距離</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value">15:32</div>
+                                    <div class="stat-label">更新時間</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value">2.3km</div>
+                                    <div class="stat-label">今日步行</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="map-container">
+                            <!-- 寵物位置標記 -->
+                            <div class="pet-marker">🐕</div>
+                            <!-- 用戶位置標記 -->
+                            <div class="user-marker">👤</div>
+                            <!-- 運動軌跡 -->
+                            <svg class="path-line">
+                                <path d="M120 250 Q 180 200, 240 180 T 280 160 Q 300 140, 280 120" 
+                                      stroke="#4CAF50" 
+                                      stroke-width="4" 
+                                      fill="none" 
+                                      stroke-dasharray="8,8"
+                                      opacity="0.8"/>
+                            </svg>
+                        </div>
+                        
+                        <div class="distance-warning" style="display: none;" id="distance-warning">
+                            ⚠️ 小白距離您已超過400公尺！
+                        </div>
+                        
+                        <!-- 底部間距 -->
+                        <div style="height: 90px;"></div>
+                    </div>
+                </div>
+
+                <!-- 歷史資料畫面 -->
+                <div class="screen-content hidden" id="history-screen">
+                    <div class="history-view">
+                        <div class="page-header">
+                            <h1 class="page-title">歷史紀錄</h1>
+                            <input type="date" class="date-selector" value="2025-08-05">
+                        </div>
+                        
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="time-badge">09:15</div>
+                                <div class="activity-info">
+                                    <div class="activity-title">🚶‍♂️ 開始散步</div>
+                                    <div class="activity-details">從家中出發，前往河濱公園<br>步行速度：正常</div>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-item">
+                                <div class="time-badge">09:45</div>
+                                <div class="activity-info">
+                                    <div class="activity-title">🏃‍♂️ 到達公園</div>
+                                    <div class="activity-details">在公園內自由活動30分鐘<br>運動強度：中等</div>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-item">
+                                <div class="time-badge">10:30</div>
+                                <div class="activity-info">
+                                    <div class="activity-title">🏃 返回途中</div>
+                                    <div class="activity-details">沿著河濱步道回家<br>步行速度：稍快</div>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-item">
+                                <div class="time-badge">11:00</div>
+                                <div class="activity-info">
+                                    <div class="activity-title">🏠 抵達家中</div>
+                                    <div class="activity-details">完成今日散步行程<br>總距離：2.3公里</div>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-item">
+                                <div class="time-badge">15:20</div>
+                                <div class="activity-info">
+                                    <div class="activity-title">🎾 下午遛狗</div>
+                                    <div class="activity-details">附近社區短程散步<br>總距離：0.8公里</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 運動量分析畫面 -->
+                <div class="screen-content hidden" id="analytics-screen">
+                    <div class="analytics-view">
+                        <div class="stats-header">
+                            <div class="total-steps">5,847</div>
+                            <div class="steps-label">今日總步數</div>
+                            <div class="daily-goal">目標達成率：85% (目標 7,000步)</div>
+                        </div>
+                        
+                        <div class="charts-container">
+                            <div class="chart-card">
+                                <div class="chart-title">運動強度分析</div>
+                                
+                                <div class="intensity-item">
+                                    <span class="intensity-label">🚶‍♂️ 低強度活動</span>
+                                    <span class="intensity-value">75%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 75%; background: linear-gradient(90deg, #4CAF50, #66BB6A);"></div>
+                                </div>
+                                
+                                <div class="intensity-item">
+                                    <span class="intensity-label">🏃‍♂️ 中強度活動</span>
+                                    <span class="intensity-value">60%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 60%; background: linear-gradient(90deg, #FF9800, #FFB74D);"></div>
+                                </div>
+                                
+                                <div class="intensity-item">
+                                    <span class="intensity-label">🏃 高強度活動</span>
+                                    <span class="intensity-value">25%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 25%; background: linear-gradient(90deg, #F44336, #EF5350);"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="chart-card">
+                                <div class="chart-title">今日活動摘要</div>
+                                <div class="summary-grid">
+                                    <div class="summary-item">
+                                        <div class="summary-value" style="color: #4CAF50;">3.1km</div>
+                                        <div class="summary-label">總距離</div>
+                                    </div>
+                                    <div class="summary-item">
+                                        <div class="summary-value" style="color: #FF9800;">128分</div>
+                                        <div class="summary-label">活動時間</div>
+                                    </div>
+                                    <div class="summary-item">
+                                        <div class="summary-value" style="color: #2196F3;">284卡</div>
+                                        <div class="summary-label">消耗熱量</div>
+                                    </div>
+                                    <div class="summary-item">
+                                        <div class="summary-value" style="color: #9C27B0;">12次</div>
+                                        <div class="summary-label">休息次數</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 底部間距 -->
+                            <div style="height: 20px;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 編輯用戶資料畫面 -->
+                <div class="screen-content hidden" id="edit-profile-screen">
+                    <div class="edit-profile-view">
+                        <div class="edit-header">
+                            <button class="back-btn" onclick="showScreen('settings')">← 返回</button>
+                            <div class="edit-title">編輯個人資料</div>
+                            <button class="save-btn" onclick="saveProfile()">儲存</button>
+                        </div>
+                        
+                        <div class="edit-content">
+                            <div class="success-message" id="success-message">
+                                ✅ 個人資料已成功更新！
+                            </div>
+                            
+                            <div class="edit-form">
+                                <div class="avatar-section">
+                                    <div class="edit-avatar" onclick="changeAvatar()">👤</div>
+                                    <div class="avatar-hint">點擊更換頭像</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">使用者名稱</label>
+                                    <input type="text" class="form-input" id="edit-username" value="林小明" placeholder="請輸入您的名稱">
+                                    <div class="form-description">這個名稱會顯示在您的個人檔案中</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">電子信箱</label>
+                                    <input type="email" class="form-input" id="edit-email" value="ming.lin@email.com" placeholder="請輸入您的信箱">
+                                    <div class="form-description">用於帳號登入和接收重要通知</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">手機號碼</label>
+                                    <input type="tel" class="form-input" id="edit-phone" value="0912-345-678" placeholder="請輸入您的手機號碼">
+                                    <div class="form-description">用於緊急情況通知和雙重驗證</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">居住地址</label>
+                                    <input type="text" class="form-input" id="edit-address" value="台北市信義區信義路五段7號" placeholder="請輸入您的地址">
+                                    <div class="form-description">設定您的居住地址，用於計算寵物的距離範圍</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">生日</label>
+                                    <input type="date" class="form-input" id="edit-birthday" value="1990-05-15">
+                                    <div class="form-description">選填，用於個人化服務</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">自我介紹</label>
+                                    <textarea class="form-input" id="edit-bio" rows="4" placeholder="簡單介紹一下自己和您的寵物...">熱愛寵物的主人，和我的柴犬小白一起生活在台北。喜歡帶小白到各個公園散步，享受與寵物相處的美好時光。</textarea>
+                                    <div class="form-description">分享一些關於您和寵物的故事</div>
+                                </div>
+                            </div>
+                            
+                            <div class="danger-zone">
+                                <div class="danger-title">⚠️ 危險操作</div>
+                                <div class="form-description" style="margin-bottom: 15px;">
+                                    刪除帳號將永久移除您的所有資料，包括寵物追蹤記錄、設定和個人資訊。此操作無法復原。
+                                </div>
+                                <button class="danger-btn" onclick="confirmDeleteAccount()">刪除帳號</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 藍芽配對畫面 -->
+                <div class="screen-content hidden" id="pairing-screen">
+                    <div class="pairing-view">
+                        <div class="pairing-header">
+                            <button class="back-btn" onclick="showScreen('settings')">← 返回</button>
+                            <div class="pairing-title">配對裝置</div>
+                            <div style="width: 60px;"></div>
+                        </div>
+                        
+                        <div class="pairing-content">
+                            <!-- 藍芽狀態 -->
+                            <div class="pairing-status" id="pairing-status">
+                                <div class="bluetooth-icon">📶</div>
+                                <div class="pairing-status-text">正在搜尋裝置...</div>
+                                <div class="pairing-description">請確保您的寵物追蹤器已開機並處於配對模式</div>
+                            </div>
+                            
+                            <!-- 配對成功狀態 -->
+                            <div class="connection-status" id="connection-success">
+                                <div class="success-icon">✓</div>
+                                <div class="connection-success-text">配對成功！</div>
+                                <div class="pairing-description">PetTracker Pro 已成功連接<br>您現在可以開始追蹤您的寵物了</div>
+                                <button class="done-btn" onclick="showScreen('settings')">完成設定</button>
+                            </div>
+                            
+                            <!-- 裝置列表 -->
+                            <div class="device-list" id="device-list">
+                                <div class="device-list-header">
+                                    <div class="device-list-title">📱 附近的裝置</div>
+                                    <button class="refresh-btn" onclick="refreshDevices()">🔄</button>
+                                </div>
+                                
+                                <div class="device-item" onclick="pairDevice('pettracker-pro')">
+                                    <div class="device-icon">🐕</div>
+                                    <div class="device-info">
+                                        <div class="device-name">PetTracker Pro</div>
+                                        <div class="device-details">寵物追蹤器 • 已準備配對</div>
+                                        <div class="device-signal">信號強度：強</div>
+                                    </div>
+                                    <button class="pair-btn">配對</button>
+                                </div>
+                                
+                                <div class="device-item" onclick="pairDevice('pettracker-mini')">
+                                    <div class="device-icon" style="background: linear-gradient(135deg, #FF9800, #F57C00);">🐱</div>
+                                    <div class="device-info">
+                                        <div class="device-name">PetTracker Mini</div>
+                                        <div class="device-details">小型追蹤器 • 已準備配對</div>
+                                        <div class="device-signal">信號強度：中</div>
+                                    </div>
+                                    <button class="pair-btn">配對</button>
+                                </div>
+                                
+                                <div class="device-item" onclick="pairDevice('smartcollar-v2')">
+                                    <div class="device-icon" style="background: linear-gradient(135deg, #9C27B0, #7B1FA2);">🎀</div>
+                                    <div class="device-info">
+                                        <div class="device-name">SmartCollar V2</div>
+                                        <div class="device-details">智能項圈 • 電量85%</div>
+                                        <div class="device-signal">信號強度：弱</div>
+                                    </div>
+                                    <button class="pair-btn">配對</button>
+                                </div>
+                            </div>
+                            
+                            <!-- 配對說明 -->
+                            <div class="pairing-instructions">
+                                <div class="instructions-title">📋 配對說明</div>
+                                
+                                <div class="instruction-step">
+                                    <div class="step-number">1</div>
+                                    <div class="step-text">確保您的寵物追蹤器已充電並開機</div>
+                                </div>
+                                
+                                <div class="instruction-step">
+                                    <div class="step-number">2</div>
+                                    <div class="step-text">長按追蹤器上的配對按鈕3秒，直到藍燈閃爍</div>
+                                </div>
+                                
+                                <div class="instruction-step">
+                                    <div class="step-number">3</div>
+                                    <div class="step-text">在上方列表中選擇您的裝置並點擊「配對」</div>
+                                </div>
+                                
+                                <div class="instruction-step">
+                                    <div class="step-number">4</div>
+                                    <div class="step-text">等待配對完成，過程中請保持裝置靠近手機</div>
+                                </div>
+                            </div>
+                            
+                            <!-- 故障排除 -->
+                            <div class="pairing-instructions">
+                                <div class="instructions-title">🔧 故障排除</div>
+                                
+                                <div class="instruction-step">
+                                    <div class="step-number">?</div>
+                                    <div class="step-text"><strong>找不到裝置？</strong><br>檢查追蹤器是否在配對模式，並確保距離在3公尺內</div>
+                                </div>
+                                
+                                <div class="instruction-step">
+                                    <div class="step-number">?</div>
+                                    <div class="step-text"><strong>配對失敗？</strong><br>重啟追蹤器並重新進入配對模式，確保沒有其他裝置干擾</div>
+                                </div>
+                                
+                                <div class="instruction-step">
+                                    <div class="step-number">?</div>
+                                    <div class="step-text"><strong>連線不穩定？</strong><br>檢查追蹤器電量是否充足，並確保韌體為最新版本</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="screen-content hidden" id="settings-screen">
+                    <div class="settings-view">
+                        <div class="settings-header">
+                            <div class="user-profile">
+                                <div class="user-avatar">👤</div>
+                                <div class="user-name">林小明</div>
+                                <div class="user-email">ming.lin@email.com</div>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-content">
+                            <!-- 用戶資料設定 -->
+                            <div class="settings-section">
+                                <div class="section-header">
+                                    <div class="section-title">👤 用戶資料</div>
+                                </div>
+                                <div class="setting-item" onclick="showScreen('edit-profile')" style="cursor: pointer;">
+                                    <div class="setting-info">
+                                        <div class="setting-label">編輯個人資料</div>
+                                        <div class="setting-description">修改您的個人資訊</div>
+                                    </div>
+                                    <div class="setting-value" style="color: #2196F3;">編輯 →</div>
+                                </div>
+                            </div>
+
+                            <!-- 寵物資料設定 -->
+                            <div class="settings-section">
+                                <div class="section-header">
+                                    <div class="section-title">🐕 寵物資料</div>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">寵物名稱</div>
+                                        <div class="setting-description">您的寵物暱稱</div>
+                                    </div>
+                                    <input type="text" class="setting-input" value="小白" style="width: 90px;">
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">寵物品種</div>
+                                        <div class="setting-description">寵物的品種類型</div>
+                                    </div>
+                                    <input type="text" class="setting-input" value="柴犬" style="width: 90px;">
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">寵物年齡</div>
+                                        <div class="setting-description">寵物的年紀（歲）</div>
+                                    </div>
+                                    <input type="number" class="setting-input" value="3" style="width: 70px;">
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">寵物體重</div>
+                                        <div class="setting-description">用於計算運動量</div>
+                                    </div>
+                                    <input type="number" class="setting-input" value="12.5" style="width: 70px;" step="0.1" min="0.1" max="100">
+                                    <span style="margin-left: 8px; color: #666;">kg</span>
+                                </div>
+                            </div>
+
+                            <!-- 追蹤設定 -->
+                            <div class="settings-section">
+                                <div class="section-header">
+                                    <div class="section-title">📍 追蹤設定</div>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">安全距離範圍</div>
+                                        <div class="setting-description">超過此距離將發送通知</div>
+                                    </div>
+                                    <select class="setting-input" style="width: 100px;">
+                                        <option value="100">100公尺</option>
+                                        <option value="200">200公尺</option>
+                                        <option value="300">300公尺</option>
+                                        <option value="400">400公尺</option>
+                                        <option value="500" selected>500公尺</option>
+                                    </select>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">位置更新頻率</div>
+                                        <div class="setting-description">GPS定位更新間隔</div>
+                                    </div>
+                                    <select class="setting-input" style="width: 100px;">
+                                        <option value="15">15秒</option>
+                                        <option value="30" selected>30秒</option>
+                                        <option value="60">1分鐘</option>
+                                        <option value="300">5分鐘</option>
+                                    </select>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">運動目標</div>
+                                        <div class="setting-description">每日步數目標</div>
+                                    </div>
+                                    <input type="number" class="setting-input" value="7000" style="width: 80px;">
+                                    <span style="margin-left: 8px; color: #666;">步</span>
+                                </div>
+                            </div>
+
+                            <!-- 通知設定 -->
+                            <div class="settings-section">
+                                <div class="section-header">
+                                    <div class="section-title">🔔 通知設定</div>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">距離警報</div>
+                                        <div class="setting-description">寵物超出安全範圍時通知</div>
+                                    </div>
+                                    <div class="toggle-switch active" onclick="toggleSwitch(this)">
+                                        <div class="toggle-knob"></div>
+                                    </div>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">低電量提醒</div>
+                                        <div class="setting-description">追蹤器電量不足時通知</div>
+                                    </div>
+                                    <div class="toggle-switch active" onclick="toggleSwitch(this)">
+                                        <div class="toggle-knob"></div>
+                                    </div>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">每日運動報告</div>
+                                        <div class="setting-description">每晚發送運動統計報告</div>
+                                    </div>
+                                    <div class="toggle-switch" onclick="toggleSwitch(this)">
+                                        <div class="toggle-knob"></div>
+                                    </div>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">推送音效</div>
+                                        <div class="setting-description">通知時播放提示音</div>
+                                    </div>
+                                    <div class="toggle-switch active" onclick="toggleSwitch(this)">
+                                        <div class="toggle-knob"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 裝置管理 -->
+                            <div class="settings-section">
+                                <div class="section-header">
+                                    <div class="section-title">📱 裝置管理</div>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">追蹤器狀態</div>
+                                        <div class="setting-description">目前連線狀態</div>
+                                    </div>
+                                    <div class="setting-value" style="color: #4CAF50;">● 已連線</div>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">電池電量</div>
+                                        <div class="setting-description">剩餘電量百分比</div>
+                                    </div>
+                                    <div class="setting-value">🔋 87%</div>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">韌體版本</div>
+                                        <div class="setting-description">追蹤器韌體版本</div>
+                                    </div>
+                                    <div class="setting-value">v2.1.5</div>
+                                </div>
+                                <div class="setting-item" onclick="showScreen('pairing')" style="cursor: pointer;">
+                                    <div class="setting-info">
+                                        <div class="setting-label">重新配對裝置</div>
+                                        <div class="setting-description">重新連接追蹤器</div>
+                                    </div>
+                                    <div class="setting-value" style="color: #2196F3;">配對 →</div>
+                                </div>
+                            </div>
+
+                            <!-- 資料與隱私 -->
+                            <div class="settings-section">
+                                <div class="section-header">
+                                    <div class="section-title">🛡️ 資料與隱私</div>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">資料同步</div>
+                                        <div class="setting-description">同步至雲端儲存</div>
+                                    </div>
+                                    <div class="toggle-switch active" onclick="toggleSwitch(this)">
+                                        <div class="toggle-knob"></div>
+                                    </div>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">位置資料分享</div>
+                                        <div class="setting-description">與家人分享寵物位置</div>
+                                    </div>
+                                    <div class="toggle-switch" onclick="toggleSwitch(this)">
+                                        <div class="toggle-knob"></div>
+                                    </div>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <div class="setting-label">匯出資料</div>
+                                        <div class="setting-description">下載歷史軌跡資料</div>
+                                    </div>
+                                    <div class="setting-value" style="color: #2196F3;">匯出 →</div>
+                                </div>
+                                <div class="setting-item" onclick="showScreen('privacy')" style="cursor: pointer;">
+                                    <div class="setting-info">
+                                        <div class="setting-label">隱私政策</div>
+                                        <div class="setting-description">查看使用條款與隱私政策</div>
+                                    </div>
+                                    <div class="setting-value" style="color: #2196F3;">查看 →</div>
+                                </div>
+                            </div>
+
+                            <!-- 登出按鈕 -->
+                            <div class="settings-section">
+                                <div class="setting-item" onclick="confirmLogout()" style="cursor: pointer; background: #f44336 !important; color: white !important;">
+                                    <div class="setting-info" style="text-align: center !important; margin-right: 0 !important; display: flex; align-items: center; justify-content: center; height: 100%;">
+                                        <div class="setting-label" style="color: white !important; text-align: center !important; margin-bottom: 0 !important;">登出</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 版本資訊 -->
+                            <div style="text-align: center; padding: 30px 0; color: #999; font-size: 14px;">
+                                <div>PetTracker v1.2.3</div>
+                                <div>© 2025 PetTracker Inc.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 隱私政策畫面 -->
+                <div class="screen-content hidden" id="privacy-screen">
+                    <div class="privacy-view">
+                        <div class="privacy-header">
+                            <button class="back-btn" onclick="showScreen('settings')">← 返回</button>
+                            <div class="privacy-title">隱私政策</div>
+                            <div style="width: 60px;"></div>
+                        </div>
+                        
+                        <div class="privacy-content">
+                            <!-- 最後更新 -->
+                            <div class="last-updated">
+                                <div class="update-text">最後更新：2025年8月5日</div>
+                                <div class="policy-version">版本 1.2.0</div>
+                            </div>
+
+                            <!-- 簡介 -->
+                            <div class="privacy-section">
+                                <div class="section-heading">
+                                    <span class="section-icon">🛡️</span>
+                                    隱私政策簡介
+                                </div>
+                                <div class="privacy-text">
+                                    歡迎使用 PetTracker！我們深知您的隱私對您的重要性，因此制定了這份隱私政策來說明我們如何收集、使用、儲存和保護您的個人資訊。
+                                </div>
+                                <div class="highlight-box">
+                                    <div class="highlight-text">
+                                        我們承諾保護您和您寵物的隱私安全
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 資料收集 -->
+                            <div class="privacy-section">
+                                <div class="section-heading">
+                                    <span class="section-icon">📊</span>
+                                    我們收集的資料
+                                </div>
+                                <div class="privacy-text">
+                                    為了提供最佳的寵物追蹤服務，我們會收集以下類型的資料：
+                                </div>
+                                <div class="privacy-list">
+                                    <div class="privacy-list-item">
+                                        <span class="list-bullet">•</span>
+                                        <span><strong>個人資訊：</strong>姓名、電子信箱、手機號碼</span>
+                                    </div>
+                                    <div class="privacy-list-item">
+                                        <span class="list-bullet">•</span>
+                                        <span><strong>寵物資訊：</strong>寵物名稱、品種、年齡、體重</span>
+                                    </div>
+                                    <div class="privacy-list-item">
+                                        <span class="list-bullet">•</span>
+                                        <span><strong>位置資料：</strong>GPS座標、運動軌跡</span>
+                                    </div>
+                                    <div class="privacy-list-item">
+                                        <span class="list-bullet">•</span>
+                                        <span><strong>裝置資料：</strong>追蹤器狀態、電池資訊</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 資料使用 -->
+                            <div class="privacy-section">
+                                <div class="section-heading">
+                                    <span class="section-icon">🎯</span>
+                                    資料使用目的
+                                </div>
+                                <div class="privacy-text">
+                                    我們收集的資料將用於以下目的：
+                                </div>
+                                <div class="privacy-list">
+                                    <div class="privacy-list-item">
+                                        <span class="list-bullet">✓</span>
+                                        <span>提供即時寵物位置追蹤服務</span>
+                                    </div>
+                                    <div class="privacy-list-item">
+                                        <span class="list-bullet">✓</span>
+                                        <span>生成運動量分析和健康報告</span>
+                                    </div>
+                                    <div class="privacy-list-item">
+                                        <span class="list-bullet">✓</span>
+                                        <span>發送安全警報和重要通知</span>
+                                    </div>
+                                    <div class="privacy-list-item">
+                                        <span class="list-bullet">✓</span>
+                                        <span>改善服務品質和用戶體驗</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 資料保護 -->
+                            <div class="privacy-section">
+                                <div class="section-heading">
+                                    <span class="section-icon">🔒</span>
+                                    資料保護措施
+                                </div>
+                                <div class="privacy-text">
+                                    我們採用業界標準的安全措施來保護您的資料：
+                                </div>
+                                <div class="privacy-list">
+                                    <div class="privacy-list-item">
+                                        <span class="list-bullet">🔐</span>
+                                        <span>所有資料傳輸均使用 SSL 加密</span>
+                                    </div>
+                                    <div class="privacy-list-item">
+                                        <span class="list-bullet">🏠</span>
+                                        <span>資料儲存在安全的資料中心</span>
+                                    </div>
+                                    <div class="privacy-list-item">
+                                        <span class="list-bullet">👥</span>
+                                        <span>僅授權人員可存取您的資料</span>
+                                    </div>
+                                    <div class="privacy-list-item">
+                                        <span class="list-bullet">🛡️</span>
+                                        <span>24/7 安全監控系統</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 資料分享 -->
+                            <div class="privacy-section">
+                                <div class="section-heading">
+                                    <span class="section-icon">🤝</span>
+                                    資料分享政策
+                                </div>
+                                <div class="privacy-text">
+                                    我們不會出售您的個人資料。在以下情況下，我們可能會分享您的資料：
+                                </div>
+                                <div class="privacy-list">
+                                    <div class="privacy-list-item">
+                                        <span class="list-bullet">👨‍👩‍👧‍👦</span>
+                                        <span>經您同意與家庭成員分享寵物位置</span>
+                                    </div>
+                                    <div class="privacy-list-item">
+                                        <span class="list-bullet">🏥</span>
+                                        <span>在緊急情況下與相關單位分享</span>
+                                    </div>
+                                    <div class="privacy-list-item">
+                                        <span class="list-bullet">⚖️</span>
+                                        <span>依法律規定提供資訊</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 用戶權利 -->
+                            <div class="privacy-section">
+                                <div class="section-heading">
+                                    <span class="section-icon">⚖️</span>
+                                    您的權利
+                                </div>
+                                <div class="privacy-text">
+                                    您享有以下權利：
+                                </div>
+                                <div class="privacy-list">
+                                    <div class="privacy-list-item">
+                                        <span class="list-bullet">📋</span>
+                                        <span>查看我們收集的您的個人資料</span>
+                                    </div>
+                                    <div class="privacy-list-item">
+                                        <span class="list-bullet">✏️</span>
+                                        <span>要求更正不正確的資料</span>
+                                    </div>
+                                    <div class="privacy-list-item">
+                                        <span class="list-bullet">🗑️</span>
+                                        <span>要求刪除您的個人資料</span>
+                                    </div>
+                                    <div class="privacy-list-item">
+                                        <span class="list-bullet">📤</span>
+                                        <span>要求將資料匯出到其他服務</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 兒童隱私 -->
+                            <div class="privacy-section">
+                                <div class="section-heading">
+                                    <span class="section-icon">👶</span>
+                                    兒童隱私保護
+                                </div>
+                                <div class="privacy-text">
+                                    我們的服務適用於13歲以上的用戶。我們不會故意收集13歲以下兒童的個人資料。
+                                </div>
+                                <div class="highlight-box">
+                                    <div class="highlight-text">
+                                        如發現收集到兒童資料，我們將立即刪除
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 聯絡資訊 -->
+                            <div class="privacy-section">
+                                <div class="section-heading">
+                                    <span class="section-icon">📞</span>
+                                    聯絡我們
+                                </div>
+                                <div class="privacy-text">
+                                    如果您對本隱私政策有任何疑問，請聯繫我們：
+                                </div>
+                                <div class="contact-info">
+                                    <div class="contact-title">PetTracker 客服中心</div>
+                                    <div class="contact-item">
+                                        <span class="contact-icon">📧</span>
+                                        privacy@pettracker.com
+                                    </div>
+                                    <div class="contact-item">
+                                        <span class="contact-icon">📞</span>
+                                        0800-123-456
+                                    </div>
+                                    <div class="contact-item">
+                                        <span class="contact-icon">🏢</span>
+                                        台北市信義區信義路五段7號
+                                    </div>
+                                    <div class="contact-item">
+                                        <span class="contact-icon">🕐</span>
+                                        週一至週五 09:00-18:00
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 底部導航 -->
+                <div class="bottom-nav">
+                    <div class="nav-item active" onclick="showScreen('map')">
+                        <div class="nav-icon">🗺️</div>
+                        <div>地圖</div>
+                    </div>
+                    <div class="nav-item" onclick="showScreen('analytics')">
+                        <div class="nav-icon">📊</div>
+                        <div>運動量</div>
+                    </div>
+                    <div class="nav-item" onclick="showScreen('history')">
+                        <div class="nav-icon">📅</div>
+                        <div>歷史</div>
+                    </div>
+                    <div class="nav-item" onclick="showScreen('settings')">
+                        <div class="nav-icon">⚙️</div>
+                        <div>設定</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentScreen = 'map';
+
+        function showScreen(screenName) {
+            // 隱藏所有畫面
+            document.querySelectorAll('.screen-content').forEach(screen => {
+                screen.classList.add('hidden');
+            });
+            
+            // 顯示選中的畫面
+            const targetScreen = document.getElementById(screenName + '-screen');
+            if (targetScreen) {
+                targetScreen.classList.remove('hidden');
+            } else {
+                console.error('Screen not found:', screenName + '-screen');
+                return;
+            }
+            
+            // 更新導航狀態
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // 設定當前活躍的導航項目
+            const navItems = document.querySelectorAll('.nav-item');
+            if (screenName === 'map' && navItems[0]) navItems[0].classList.add('active');
+            if (screenName === 'analytics' && navItems[1]) navItems[1].classList.add('active');
+            if (screenName === 'history' && navItems[2]) navItems[2].classList.add('active');
+            if (screenName === 'settings' && navItems[3]) navItems[3].classList.add('active');
+            
+            const bottomNav = document.querySelector('.bottom-nav');
+            if (bottomNav) {
+                if (screenName === 'edit-profile' || screenName === 'pairing' || screenName === 'privacy') {
+                    // 編輯資料、配對和隱私政策頁面不顯示底部導航
+                    bottomNav.style.display = 'none';
+                } else {
+                    bottomNav.style.display = 'flex';
+                }
+            }
+            
+            currentScreen = screenName;
+        }
+
+        function showNotification() {
+            const notification = document.getElementById('notification');
+            const warning = document.getElementById('distance-warning');
+            
+            notification.style.display = 'block';
+            warning.style.display = 'block';
+            
+            // 5秒後自動隱藏
+            setTimeout(() => {
+                notification.style.display = 'none';
+                warning.style.display = 'none';
+            }, 5000);
+        }
+
+        function saveProfile() {
+            const username = document.getElementById('edit-username').value;
+            const email = document.getElementById('edit-email').value;
+            const phone = document.getElementById('edit-phone').value;
+            
+            // 模擬儲存過程
+            const successMsg = document.getElementById('success-message');
+            successMsg.classList.add('show');
+            
+            // 更新設定頁面的顯示資料
+            document.querySelector('.user-name').textContent = username;
+            document.querySelector('.user-email').textContent = email;
+            
+            setTimeout(() => {
+                successMsg.classList.remove('show');
+            }, 3000);
+        }
+
+        function changeAvatar() {
+            const avatars = ['👤', '😊', '🙂', '😎', '🤗', '😸', '🐶', '🐱'];
+            const currentAvatar = document.querySelector('.edit-avatar');
+            const randomAvatar = avatars[Math.floor(Math.random() * avatars.length)];
+            currentAvatar.textContent = randomAvatar;
+            
+            // 同時更新設定頁面的頭像
+            document.querySelector('.user-avatar').textContent = randomAvatar;
+        }
+
+        function pairDevice(deviceId) {
+            // 隱藏裝置列表和搜尋狀態
+            document.getElementById('device-list').style.display = 'none';
+            document.getElementById('pairing-status').style.display = 'none';
+            
+            // 模擬配對過程
+            const statusDiv = document.getElementById('pairing-status');
+            statusDiv.style.display = 'block';
+            statusDiv.innerHTML = `
+                <div class="bluetooth-icon">🔄</div>
+                <div class="pairing-status-text">正在配對...</div>
+                <div class="pairing-description">請稍候，正在與裝置建立連線</div>
+            `;
+            
+            // 3秒後顯示配對成功
+            setTimeout(() => {
+                document.getElementById('pairing-status').style.display = 'none';
+                document.getElementById('connection-success').classList.add('show');
+            }, 3000);
+        }
+
+        function confirmLogout() {
+            if (confirm('確定要登出嗎？登出後需要重新登入。')) {
+                alert('登出功能僅為演示，實際使用時會清除登入狀態。');
+            }
+        }
+
+        function toggleSwitch(element) {
+            element.classList.toggle('active');
+        }
+
+        // 模擬寵物位置更新動畫
+        function animatePetMarker() {
+            const marker = document.querySelector('.pet-marker');
+            let position = 0;
+            
+            setInterval(() => {
+                position += 0.02;
+                const offsetX = Math.sin(position * 2) * 5;
+                const offsetY = Math.cos(position) * 3;
+                marker.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+            }, 100);
+        }
+
+        // 初始化
+        window.addEventListener('load', () => {
+            animatePetMarker();
+            
+            // 延遲3秒後顯示通知演示
+            setTimeout(() => {
+                showNotification();
+            }, 3000);
+        });
+
+        // 進度條動畫
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.querySelectorAll('.progress-fill').forEach(bar => {
+                    const width = bar.style.width;
+                    bar.style.width = '0%';
+                    setTimeout(() => {
+                        bar.style.width = width;
+                    }, 500);
+                });
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
